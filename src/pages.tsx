@@ -3,6 +3,7 @@ import { Check, CheckCheck, Eye, EyeOff, Timer } from "lucide-react"
 import { DATA } from "@/data"
 import answers from "@/answers.json"
 import { fmt, useLS } from "@/lib/store"
+import { gradeLeaf, type Seg } from "@/lib/grade"
 import { cn } from "@/lib/utils"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
@@ -147,19 +148,20 @@ export function MindMap() {
   )
 }
 
-const norm = (s: string) => s.toLowerCase().normalize("NFC")
+const round2 = (n: number) => Math.round(n * 100) / 100
 
 export function Writing() {
   const [sel, setSel] = useState("1")
   const [drafts, setDrafts] = useLS<Record<string, string>>("draft", {})
-  const [graded, setGraded] = useState<boolean[] | null>(null)
+  const [graded, setGraded] = useState<boolean[][] | null>(null)
+  const [segs, setSegs] = useState<Seg[][][]>([])
   const [secs, setSecs] = useState(0)
   const timer = useRef<number | undefined>(undefined)
   const ev = E[+sel - 1]
   const text = drafts[sel] ?? ""
   const words = text.trim() ? text.trim().split(/\s+/).length : 0
   const items = useMemo(() => E.map((e) => ({ value: String(e.n), label: `Câu ${e.n} · ${e.short}` })), [])
-  const score = graded ? ev.ideas.reduce((s, x, i) => s + (graded[i] ? x.p : 0), 0) : 0
+  const score = graded ? ev.ideas.reduce((s, x, i) => s + (x.p * graded[i].filter(Boolean).length) / x.d.length, 0) : 0
   const mmss = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`
 
   const onType = (v: string) => {
@@ -168,8 +170,9 @@ export function Writing() {
   }
   const grade = () => {
     window.clearInterval(timer.current); timer.current = undefined
-    const t = norm(text)
-    setGraded(ev.ideas.map((x) => x.kw.filter((k) => t.includes(k)).length >= (x.min ?? 1)))
+    const res = ev.ideas.map((x) => x.d.map((l) => gradeLeaf(text, l)))
+    setGraded(res.map((r) => r.map((g) => g.pass)))
+    setSegs(res.map((r) => r.map((g) => g.segs)))
   }
 
   return (
@@ -188,19 +191,25 @@ export function Writing() {
       <Button className="press mt-4" onClick={grade}>Chấm theo barem</Button>
       {graded && (
         <div className="mt-6">
-          <p className="text-xl font-medium">{fmt(score)} / {fmt(pts(ev))} điểm</p>
-          <p className="mb-2 text-sm text-fog">Máy gợi ý theo từ khóa. Bạn tự tick lại cho đúng với bài viết của mình.</p>
+          <p className="text-xl font-medium">{fmt(round2(score))} / {fmt(pts(ev))} điểm</p>
+          <p className="mb-2 text-sm text-fog">Mỗi gạch nhỏ được chia đều điểm của ý. Không cần đúng từng chữ, chỉ cần đủ ý. Chữ xanh đậm là chữ còn thiếu, bạn tự tick lại nếu thấy máy chấm chưa đúng.</p>
           <ul className="flex flex-col">
             {ev.ideas.map((x, i) => (
               <li key={i} className="border-t border-tide py-3">
-                <label className="flex cursor-pointer items-start gap-3">
-                  <Checkbox className="mt-1" checked={graded[i]} onCheckedChange={(c) => setGraded(graded.map((g, j) => (j === i ? !!c : g)))} />
-                  <span><b className="font-medium">{x.t}</b> <span className="text-xs text-fog">{fmt(x.p)} đ</span></span>
-                </label>
-                <details className="ml-7 mt-1 text-sm text-fog">
-                  <summary className="cursor-pointer">Ý cần có</summary>
-                  <ul className="mt-1 list-disc pl-5">{x.d.map((l, k) => <li key={k}>{l}</li>)}</ul>
-                </details>
+                <p className="flex items-baseline justify-between gap-3">
+                  <b className="font-medium">{x.t}</b>
+                  <span className="shrink-0 text-xs text-fog">{fmt(round2((x.p * graded[i].filter(Boolean).length) / x.d.length))} / {fmt(x.p)} đ</span>
+                </p>
+                <ul className="mt-2 flex flex-col gap-1.5">
+                  {x.d.map((l, k) => (
+                    <li key={k}>
+                      <label className="flex cursor-pointer items-start gap-3 text-sm text-bone/90">
+                        <Checkbox className="mt-0.5" checked={graded[i][k]} onCheckedChange={(c) => setGraded(graded.map((g, j) => (j === i ? g.map((v, m) => (m === k ? !!c : v)) : g)))} />
+                        <span>{(segs[i]?.[k] ?? [{ s: l }]).map((g, n) => (g.miss ? <b key={n} className="font-semibold text-wisp">{g.s}</b> : <span key={n}>{g.s}</span>))}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
