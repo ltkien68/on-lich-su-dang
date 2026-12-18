@@ -31,7 +31,7 @@ export default function App() {
         <div className="mx-auto flex h-12 w-full max-w-5xl items-center justify-between px-4 lg:grid lg:h-11 lg:grid-cols-[1fr_auto_1fr]">
           <a href="#tong-quan" className="flex items-center gap-2 text-bone">
             <Ghost className="size-5 text-wisp" />
-            <span className="font-display text-[17px] leading-none">Ôn Lịch sử Đảng</span>
+            <span className="text-[17px] font-semibold leading-none">Ôn Lịch sử Đảng</span>
           </a>
           <nav className="hidden items-stretch gap-5 self-stretch lg:flex">
             {PAGES.map(([k, n]) => (

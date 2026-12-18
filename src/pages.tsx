@@ -23,7 +23,7 @@ const pts = (e: Ev) => e.ideas.reduce((s, x) => s + x.p, 0)
 
 const Head = ({ t, l }: { t: string; l: string }) => (
   <div className="mb-8">
-    <h1 className="font-display text-4xl leading-tight text-bone sm:text-5xl">{t}</h1>
+    <h1 className="text-3xl font-semibold leading-tight text-bone sm:text-4xl">{t}</h1>
     <p className="mt-2 max-w-[60ch] text-fog">{l}</p>
   </div>
 )
