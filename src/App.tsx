@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react"
-import { Ghost, Menu, X } from "lucide-react"
+import { Menu, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Overview, Timeline, Context, MindMap, Writing, Memorize } from "@/pages"
+import logo from "@/assets/logo.png"
 
 const PAGES = [
   ["tong-quan", "Tổng quan", Overview],
@@ -30,7 +31,7 @@ export default function App() {
       <header className="sticky top-0 z-40 border-b border-tide bg-abyss">
         <div className="mx-auto flex h-12 w-full max-w-5xl items-center justify-between px-4 lg:grid lg:h-11 lg:grid-cols-[1fr_auto_1fr]">
           <a href="#tong-quan" className="flex items-center gap-2 text-bone">
-            <Ghost className="size-5 text-wisp" />
+            <img src={logo} alt="logo" className="size-5 text-wisp" />
             <span className="text-[17px] font-semibold leading-none">Ôn Lịch sử Đảng</span>
           </a>
           <nav className="hidden items-stretch gap-5 self-stretch lg:flex">
